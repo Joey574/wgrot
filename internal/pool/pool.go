@@ -2,6 +2,7 @@ package pool
 
 import (
 	"fmt"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"slices"
@@ -49,6 +50,12 @@ func (p *Pool) Load() error {
 	if len(configs) == 0 {
 		return fmt.Errorf("no configs present")
 	}
+
+	// randomize configs to prevent the same config being used
+	// repeatadly on restart
+	rand.Shuffle(len(configs), func(i, j int) {
+		configs[i], configs[j] = configs[j], configs[i]
+	})
 
 	p.mx.Lock()
 	defer p.mx.Unlock()
